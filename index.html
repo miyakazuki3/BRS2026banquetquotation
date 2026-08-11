@@ -199,7 +199,7 @@
     <div class="card">
       <h2>運行区分</h2>
       <div class="row on" id="row-nightmode">
-        <input type="checkbox" id="ck-nightmode" onchange="calc()">
+        <input type="checkbox" id="ck-nightmode" checked onchange="calc()">
         <label class="name" for="ck-nightmode">🌙 深夜運行（21時以降解散）― バス代・道路代に深夜料金が加算されます</label>
         <span class="amt" id="amt-nightdiff">+¥0</span>
       </div>
@@ -276,11 +276,11 @@ const CR=[
  {id:"mochikomi",cat:"drink",name:"ドリンク持ち込み",type:"qty",price:3000,unit:"1本"},
  {id:"polonaise",cat:"room",name:"部屋代 ポロネーズ",type:"fixed",price:50000,def:true},
  {id:"fantasy",cat:"room",name:"部屋代 ファンタジー",type:"fixed",price:40000,def:true},
- {id:"maguro",cat:"show",name:"マグロ解体ショー",type:"select",price:925000,def:true,options:[
+ {id:"maguro",cat:"show",name:"マグロ解体ショー",type:"select",price:639000,def:true,options:[
    {l:"本マグロ 30kg・600貫",v:639000},{l:"本マグロ 40kg・800貫",v:793000},{l:"本マグロ 50kg・1000貫",v:925000},
    {l:"キハダ 30kg・600貫",v:468500},{l:"キハダ 40kg・800貫",v:556500},{l:"キハダ 50kg・1000貫",v:644500}]},
  {id:"shateki",cat:"show",name:"縁日 射的",type:"fixed",price:132000,def:true},
- {id:"wanage",cat:"show",name:"縁日 輪投げ",type:"fixed",price:132000,def:true},
+ {id:"wanage",cat:"show",name:"縁日 輪投げ",type:"fixed",price:132000},
  {id:"magic_t",cat:"show",name:"マジシャン（テーブル）",type:"fixed",price:110000},
  {id:"magic_s",cat:"show",name:"マジシャン（ステージ）",type:"fixed",price:143000},
  {id:"monomane",cat:"show",name:"ものまねショー",type:"fixed",price:330000},
@@ -514,7 +514,7 @@ function resetAll(){
     if(it.type==="ask")document.getElementById("pv-"+it.id).value=it.price;
     if(it.type==="select")document.getElementById("sel-"+it.id).value=it.price;});
   BUS.forEach(it=>document.getElementById("ck-"+it.id).checked=!!it.def);
-  document.getElementById("ck-nightmode").checked=false;
+  document.getElementById("ck-nightmode").checked=true;
   skyPlan="deckcorridor";
   calc();
 }
