@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東京大学 竹内研究室 懇親イベント 見積シミュレーター</title>
+<style>
+  :root{--navy:#1F3864;--navy2:#2E5090;--teal:#0f6e56;--teal2:#1d9e75;--line:#d9dee8;--bg:#f4f6fa;--txt:#1c2433;--muted:#667085;--on:#eef4ff;--onb:#e3f5ee;}
+  *{box-sizing:border-box;}
+  body{font-family:"Yu Gothic","Hiragino Kaku Gothic ProN","Meiryo",system-ui,sans-serif;margin:0;background:var(--bg);color:var(--txt);line-height:1.6;}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 168px;}
+  h1{font-size:21px;color:var(--navy);font-weight:700;margin:0 0 2px;text-align:center;}
+  .sub{text-align:center;color:var(--muted);font-size:12.5px;margin-bottom:14px;}
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin-bottom:16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0;}
+  .tab{flex:1;padding:11px 8px;border:2px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);text-align:center;}
+  .tab.active.cr{border-color:var(--navy);color:var(--navy);background:var(--on);}
+  .tab.active.bs{border-color:var(--teal);color:var(--teal);background:var(--onb);}
+  .tab.active.sm{border-color:#7a4d06;color:#7a4d06;background:#fff6e6;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:14px;}
+  .card>h2{font-size:15px;margin:0 0 12px;font-weight:700;}
+  .cr .card>h2,.crh{color:var(--navy);}
+  .bs .card>h2,.bsh{color:var(--teal);}
+  .specbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12px;}
+  .chip b{color:var(--txt);}
+  .ppl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ppl input[type=number]{width:96px;font-size:19px;font-weight:700;text-align:center;padding:7px;border:2px solid var(--navy);border-radius:8px;color:var(--navy);}
+  .bs .ppl input[type=number]{border-color:var(--teal);color:var(--teal);}
+  .stepbtn{width:36px;height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:17px;cursor:pointer;}
+  .stepbtn:hover{background:var(--bg);}
+  .row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:8px;border-bottom:1px solid #eef1f6;}
+  .row:last-child{border-bottom:none;}
+  .row:hover{background:#fafbff;}
+  .row.on{background:var(--on);}
+  .bs .row.on{background:var(--onb);}
+  .row label.name{flex:1;cursor:pointer;font-size:14px;}
+  .row .price{color:var(--muted);font-size:12px;white-space:nowrap;}
+  .row .tx{font-size:10.5px;border-radius:6px;padding:1px 6px;white-space:nowrap;}
+  .tx10{background:#eaf1fb;color:#185fa5;}
+  .tx0{background:#fdeeea;color:#993c1d;}
+  .row .amt{width:100px;text-align:right;font-weight:700;font-size:14px;}
+  input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:var(--navy);flex:none;}
+  .bs input[type=checkbox]{accent-color:var(--teal);}
+  .radio-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .planopt{flex:1;min-width:150px;border:2px solid var(--line);border-radius:10px;padding:11px;cursor:pointer;text-align:center;}
+  .planopt.sel{border-color:var(--navy);background:var(--on);}
+  .planopt .pn{font-weight:700;font-size:15px;color:var(--navy);}
+  .planopt .pp{font-size:12px;color:var(--muted);margin-top:2px;}
+  .qty{display:flex;align-items:center;gap:4px;}
+  .qty input{width:46px;height:30px;text-align:center;border:1px solid var(--line);border-radius:6px;font-size:13px;}
+  .qty button{width:26px;height:30px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;}
+  .askp{width:96px;height:30px;text-align:right;border:1px solid var(--line);border-radius:6px;font-size:13px;padding:0 6px;}
+  .selp{height:30px;border:1px solid var(--line);border-radius:6px;font-size:12.5px;padding:0 4px;max-width:230px;background:#fff;}
+  details.fold{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+  details.fold>summary{cursor:pointer;list-style:none;padding:13px 18px;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--navy);font-weight:700;}
+  details.fold>summary::-webkit-details-marker{display:none;}
+  .chev{transition:.2s;display:inline-block;color:var(--muted);}
+  details[open]>summary .chev{transform:rotate(90deg);}
+  .badge{font-size:11px;font-weight:700;background:var(--navy);color:#fff;border-radius:12px;padding:1px 9px;}
+  .badge.zero{background:#e3e7ee;color:#8a93a3;}
+  .fold .inner{padding:0 18px 14px;}
+  .csum{margin-left:auto;font-size:13px;font-weight:700;}
+  .selcard{background:#fff;border:2px solid var(--navy);border-radius:12px;padding:13px 18px;margin-bottom:14px;}
+  .bs .selcard{border-color:var(--teal);}
+  .selcard h3{font-size:14px;margin:0 0 8px;font-weight:700;}
+  .selrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #e6e9f0;}
+  .selrow:last-child{border-bottom:none;}
+  .selrow .sv{font-weight:700;white-space:nowrap;}
+  .empty{color:var(--muted);font-size:13px;}
+  .note{font-size:11.5px;color:var(--muted);margin-top:8px;}
+  .sumtot{font-size:16px;font-weight:700;}
+  .routebox{display:flex;gap:16px;flex-wrap:wrap;}
+  .stop{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:2px 0;}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--navy2);flex:none;}
+  .dot.big{width:14px;height:14px;background:#c0392b;}
+  /* grand bar */
+  .bar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#fff;padding:11px 18px;box-shadow:0 -4px 16px rgba(0,0,0,.18);}
+  .barinner{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  .barinner .split{font-size:12.5px;line-height:1.5;}
+  .barinner .split b{font-size:14px;}
+  .bar .total{font-size:27px;font-weight:700;}
+  .bar .lbl{font-size:12px;opacity:.85;}
+  .bar .taxline{font-size:11.5px;opacity:.85;}
+  .resetbtn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;}
+  .resetbtn:hover{background:rgba(255,255,255,.28);}
+  .hint{background:#f7faf9;border:1px solid #cfe6dd;color:#0f6e56;border-radius:8px;padding:8px 12px;font-size:12.5px;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>東京大学 竹内研究室　懇親イベント 見積シミュレーター</h1>
+  <div class="sub">2026年9月17日（木）／ シンフォニー モデルナ クルーズ ＋ はとバス都内ツアー</div>
+
+  <div class="tabs">
+    <div class="tab cr active" id="t-cruise" onclick="showTab('cruise')">🚢 クルーズ</div>
+    <div class="tab bs" id="t-bus" onclick="showTab('bus')">🚌 はとバス</div>
+    <div class="tab sm" id="t-sum" onclick="showTab('sum')">📋 合計サマリー</div>
+  </div>
+
+  <!-- ===== CRUISE ===== -->
+  <div class="panel cr active" id="p-cruise">
+    <div class="specbar">
+      <span class="chip">シンフォニー モデルナ</span>
+      <span class="chip">就航 <b>1992年</b></span>
+      <span class="chip"><b>2,618t</b></span>
+      <span class="chip">全長 <b>83.2m</b></span>
+      <span class="chip">定員 <b>600名</b></span>
+    </div>
+    <div class="card">
+      <h2>クルーズ ご人数</h2>
+      <div class="ppl">
+        <button class="stepbtn" onclick="addN('cppl',-10)">−10</button>
+        <button class="stepbtn" onclick="addN('cppl',-1)">−</button>
+        <input type="number" id="cppl" value="100" min="1" oninput="calc()">
+        <button class="stepbtn" onclick="addN('cppl',1)">＋</button>
+        <button class="stepbtn" onclick="addN('cppl',10)">＋10</button>
+        <span style="color:var(--muted);font-size:13px;">名（定員600名）</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>お食事プラン（1名あたり）</h2>
+      <div class="radio-row" id="plans"></div>
+      <div class="note">※ どちらか1つを選択。すべて税込・消費税10%対象。</div>
+    </div>
+    <div class="card"><h2>飲み物</h2><div id="grp-drink"></div></div>
+    <div class="card"><h2>部屋代</h2><div id="grp-room"></div></div>
+
+    <div class="selcard">
+      <h3 class="crh">クルーズ 選択中の項目 <span class="badge" id="c-selcount">0件</span></h3>
+      <div id="c-sellist"><div class="empty">まだ何も選択されていません。</div></div>
+      <div id="c-seltax" style="margin-top:10px;border-top:2px solid var(--navy);padding-top:8px;font-size:13px;"></div>
+    </div>
+
+    <details class="fold"><summary><span class="chev">▶</span> 余興・演出 <span class="badge zero" id="cnt-show">0</span><span class="csum crh" id="sum-show">¥0</span></summary><div class="inner" id="grp-show"></div></details>
+    <details class="fold"><summary><span class="chev">▶</span> 装飾 <span class="badge zero" id="cnt-deco">0</span><span class="csum crh" id="sum-deco">¥0</span></summary><div class="inner" id="grp-deco"></div></details>
+    <details class="fold"><summary><span class="chev">▶</span> 写真・映像 <span class="badge zero" id="cnt-photo">0</span><span class="csum crh" id="sum-photo">¥0</span></summary><div class="inner" id="grp-photo"></div></details>
+    <details class="fold"><summary><span class="chev">▶</span> その他 <span class="badge zero" id="cnt-other">0</span><span class="csum crh" id="sum-other">¥0</span></summary><div class="inner" id="grp-other"></div></details>
+    <details class="fold"><summary><span class="chev">▶</span> 追加食事メニュー <span class="badge zero" id="cnt-food">0</span><span class="csum crh" id="sum-food">¥0</span></summary><div class="inner" id="grp-food"></div></details>
+
+    <div class="card">
+      <h2>航路 — 3時間半のロングクルーズ</h2>
+      <div class="sub" style="text-align:left;margin-bottom:8px;">日の出ふ頭 発着／東京湾内をぐるり満喫</div>
+      <div class="routebox">
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:12px;color:var(--navy);font-weight:700;margin-bottom:4px;">往路（下り）</div>
+          <div class="stop"><span class="dot big"></span><b>日の出ふ頭</b>（発着）</div>
+          <div class="stop"><span class="dot"></span>レインボーブリッジ</div>
+          <div class="stop"><span class="dot"></span>品川ふ頭</div>
+          <div class="stop"><span class="dot"></span>大井ふ頭</div>
+          <div class="stop"><span class="dot"></span>城南島</div>
+          <div class="stop"><span class="dot"></span>昭和島</div>
+          <div class="stop"><span class="dot"></span>東京国際空港（羽田）</div>
+          <div class="stop"><span class="dot big"></span><b>羽田空港 D滑走路</b>（折返し）</div>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-size:12px;color:var(--navy);font-weight:700;margin-bottom:4px;">復路（上り）</div>
+          <div class="stop"><span class="dot"></span>中央防波堤</div>
+          <div class="stop"><span class="dot"></span>東京ゲートブリッジ</div>
+          <div class="stop"><span class="dot"></span>お台場／東京国際クルーズターミナル</div>
+          <div class="stop"><span class="dot"></span>晴海ふ頭</div>
+          <div class="stop"><span class="dot big"></span><b>日の出ふ頭</b>（帰着）</div>
+          <div class="stop" style="margin-top:6px;color:var(--muted);">船上から東京スカイツリーを一望</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BUS ===== -->
+  <div class="panel bs" id="p-bus">
+    <div class="specbar">
+      <span class="chip">はとバス 都内ツアー①</span>
+      <span class="chip">普通バス＋英語ガイド</span>
+      <span class="chip">正座席45＋補助席5〜10/台</span>
+    </div>
+    <div class="card">
+      <h2>はとバス ご人数</h2>
+      <div class="ppl">
+        <button class="stepbtn" onclick="addN('bppl',-10)">−10</button>
+        <button class="stepbtn" onclick="addN('bppl',-1)">−</button>
+        <input type="number" id="bppl" value="100" min="1" oninput="calc()">
+        <button class="stepbtn" onclick="addN('bppl',1)">＋</button>
+        <button class="stepbtn" onclick="addN('bppl',10)">＋10</button>
+        <span style="color:var(--muted);font-size:13px;">名</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>バス台数</h2>
+      <div class="ppl">
+        <button class="stepbtn" onclick="addN('bcnt',-1)">−</button>
+        <input type="number" id="bcnt" value="2" min="1" oninput="calc()">
+        <button class="stepbtn" onclick="addN('bcnt',1)">＋</button>
+        <span style="color:var(--muted);font-size:13px;">台</span>
+      </div>
+      <div class="hint" id="bus-hint"></div>
+    </div>
+    <div class="card">
+      <h2>運行区分</h2>
+      <div class="row on" id="row-nightmode">
+        <input type="checkbox" id="ck-nightmode" onchange="calc()">
+        <label class="name" for="ck-nightmode">🌙 深夜運行（21時以降解散）― バス代・道路代に深夜料金が加算されます</label>
+        <span class="amt" id="amt-nightdiff">+¥0</span>
+      </div>
+      <div class="note" id="night-note">2026/06/11見積＝通常運行（20時頃解散）、2026/06/27改定見積＝深夜運行（22時頃解散・ディナークルーズ追加のため）。チェックのON/OFFで両料金の差額をシミュレートできます。</div>
+    </div>
+    <div class="card">
+      <h2>天望台チケット（お一人様）</h2>
+      <div class="radio-row" id="skyplans"></div>
+      <div class="note">東京スカイツリー公式サイト「一般団体予約」料金表（15名以上・大人）に基づく：天望デッキ＋天望回廊 ¥3,000/名（契約中のはとバス見積単価と一致）、天望デッキのみ ¥1,800/名。</div>
+    </div>
+    <div class="card">
+      <h2>ツアー項目</h2>
+      <div id="grp-bus"></div>
+      <div class="note">「/台」はバス台数、「/名」ははとバス人数に連動します。旅行傷害保険は任意（非課税0%）。</div>
+    </div>
+
+    <div class="selcard">
+      <h3 class="bsh">はとバス 選択中の項目 <span class="badge" style="background:var(--teal);" id="b-selcount">0件</span></h3>
+      <div id="b-sellist"><div class="empty">まだ何も選択されていません。</div></div>
+      <div id="b-seltax" style="margin-top:10px;border-top:2px solid var(--teal);padding-top:8px;font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY ===== -->
+  <div class="panel sm" id="p-sum">
+    <div class="card">
+      <h2 style="color:#7a4d06;">費用の内訳（どこにお金がかかっているか）</h2>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:center;">
+        <div style="flex:0 0 220px;position:relative;">
+          <div id="pie-svg"></div>
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+            <div style="font-size:11px;color:var(--muted);">総合計</div>
+            <div id="pie-center" style="font-size:15px;font-weight:700;color:#7a4d06;">¥0</div>
+          </div>
+        </div>
+        <div id="pie-legend" style="flex:1;min-width:240px;"></div>
+      </div>
+      <div class="note">割合は総合計（税込）に対する各項目グループの構成比です。金額0の項目は表示されません。</div>
+    </div>
+    <div class="card">
+      <h2 style="color:#7a4d06;">合計サマリー（税区分別）</h2>
+      <div id="sum-body"></div>
+    </div>
+    <div class="note">
+      税抜・消費税は税区分ごとに税込価格から算出しています。クルーズは全額10%対象。はとバスはバス・道路・スカイツリー・手数料が10%対象、旅行傷害保険のみ非課税（0%）です。<br>
+      参考見積：クルーズ＝株式会社シーライン東京（No.132795-10／総額¥2,892,000・内消費税¥262,909）。はとバス＝株式会社はとバス 団体センター（見積番号 ES_20260611085937）。通常運行（20時頃解散・2026/06/11見積）：2台¥801,800、3台¥987,700、1台あたりバス＋道路＝¥185,900。深夜運行（22時頃解散・2026/06/27改定見積、ディナークルーズ追加のため深夜料金加算）：2台¥926,000、1台あたりバス＋道路＝¥248,000。「🚌はとバス」タブの「運行区分」トグルで両料金を切替シミュレートできます。
+    </div>
+  </div>
+</div>
+
+<div class="bar"><div class="barinner">
+  <button class="resetbtn" onclick="resetAll()">リセット</button>
+  <div class="split">
+    🚢 クルーズ <b id="bar-cruise">¥0</b><br>🚌 はとバス <b id="bar-bus">¥0</b>
+  </div>
+  <div style="text-align:right;">
+    <div class="lbl">総合計（税込）</div>
+    <div class="total" id="grand">¥0</div>
+    <div class="taxline" id="grand-tax"></div>
+  </div>
+</div></div>
+
+<script>
+const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const plans=[{id:"pearl",name:"パールプラン",price:12000,def:true},{id:"gold",name:"ゴールドプラン",price:14000}];
+let sp="pearl";
+
+// CRUISE items — all 10% tax-inclusive
+const CR=[
+ {id:"nomi",cat:"drink",name:"飲み放題",type:"pp",price:3000,def:true},
+ {id:"menuB",cat:"drink",name:"追加メニューB（ジン・ディタベース・カシス）",type:"pp",price:500,def:true},
+ {id:"beer",cat:"drink",name:"生ビール飲み放題",type:"pp",price:630,def:true},
+ {id:"welcome",cat:"drink",name:"ウェルカムドリンク（ボンボヤージュ）",type:"pp",price:1500},
+ {id:"mochikomi",cat:"drink",name:"ドリンク持ち込み",type:"qty",price:3000,unit:"1本"},
+ {id:"polonaise",cat:"room",name:"部屋代 ポロネーズ",type:"fixed",price:50000,def:true},
+ {id:"fantasy",cat:"room",name:"部屋代 ファンタジー",type:"fixed",price:40000,def:true},
+ {id:"maguro",cat:"show",name:"マグロ解体ショー",type:"select",price:925000,def:true,options:[
+   {l:"本マグロ 30kg・600貫",v:639000},{l:"本マグロ 40kg・800貫",v:793000},{l:"本マグロ 50kg・1000貫",v:925000},
+   {l:"キハダ 30kg・600貫",v:468500},{l:"キハダ 40kg・800貫",v:556500},{l:"キハダ 50kg・1000貫",v:644500}]},
+ {id:"shateki",cat:"show",name:"縁日 射的",type:"fixed",price:132000,def:true},
+ {id:"wanage",cat:"show",name:"縁日 輪投げ",type:"fixed",price:132000,def:true},
+ {id:"magic_t",cat:"show",name:"マジシャン（テーブル）",type:"fixed",price:110000},
+ {id:"magic_s",cat:"show",name:"マジシャン（ステージ）",type:"fixed",price:143000},
+ {id:"monomane",cat:"show",name:"ものまねショー",type:"fixed",price:330000},
+ {id:"mc",cat:"show",name:"司会者",type:"fixed",price:82500},
+ {id:"geinin",cat:"show",name:"各芸能人（要問合せ）",type:"ask",price:0},
+ {id:"compa_l",cat:"show",name:"コンパニオン（ランチ・サンセット）",type:"qty",price:25300,unit:"1名"},
+ {id:"compa_d",cat:"show",name:"コンパニオン（ディナー）",type:"qty",price:31900,unit:"1名"},
+ {id:"piano",cat:"show",name:"ピアノ演奏",type:"fixed",price:49500},
+ {id:"jazz",cat:"show",name:"ジャズバンド（3名）",type:"fixed",price:165000},
+ {id:"dixie",cat:"show",name:"デキシーバンド（3名）",type:"fixed",price:176000},
+ {id:"harp",cat:"show",name:"アルパ演奏",type:"fixed",price:66000},
+ {id:"strings",cat:"show",name:"弦楽四重奏",type:"fixed",price:220000},
+ {id:"koto",cat:"show",name:"琴演奏",type:"fixed",price:55000},
+ {id:"shamisen",cat:"show",name:"津軽三味線（2名）",type:"fixed",price:220000},
+ {id:"piano_use",cat:"show",name:"ピアノ使用料",type:"fixed",price:11000},
+ {id:"piano_tune",cat:"show",name:"ピアノ調律料",type:"fixed",price:17600},
+ {id:"karaoke",cat:"show",name:"カラオケ",type:"fixed",price:22000},
+ {id:"bingo",cat:"show",name:"ビンゴゲーム",type:"fixed",price:5500},
+ {id:"balloon_r",cat:"show",name:"バルーンリリース（50個）",type:"fixed",price:49500},
+ {id:"balloon_a",cat:"show",name:"バルーン追加",type:"qty",price:5500,unit:"10個"},
+ {id:"screen_p",cat:"show",name:"スクリーン&プロジェクター(100inch)",type:"fixed",price:38500},
+ {id:"screen",cat:"show",name:"スクリーンのみ(100inch)",type:"fixed",price:11000},
+ {id:"chukei",cat:"show",name:"船内中継セット ★",type:"fixed",price:352000},
+ {id:"onkyo",cat:"show",name:"音響オペレーター",type:"qty",price:55000,unit:"1名"},
+ {id:"hanabi",cat:"show",name:"打ち上げ花火 ★（要問合せ）",type:"ask",price:0},
+ {id:"takujou",cat:"deco",name:"卓上装花",type:"qty",price:3300,unit:"1卓"},
+ {id:"ryouridai",cat:"deco",name:"料理台装花",type:"qty",price:22000,unit:"1台"},
+ {id:"bouquet_m",cat:"deco",name:"贈呈用花束 M",type:"qty",price:3500,unit:"1束"},
+ {id:"bouquet_l",cat:"deco",name:"贈呈用花束 L",type:"qty",price:6000,unit:"1束"},
+ {id:"flowergift",cat:"deco",name:"フラワーギフト",type:"qty",price:4000,unit:"1個"},
+ {id:"balloon_deco",cat:"deco",name:"バルーン装飾（要問合せ）",type:"ask",price:0},
+ {id:"group_photo",cat:"photo",name:"集合写真(15×20cm)",type:"qty",price:1300,unit:"1枚"},
+ {id:"kinen",cat:"photo",name:"船内記念撮影（台紙入り）",type:"qty",price:1200,unit:"1枚"},
+ {id:"snap",cat:"photo",name:"スナップ写真（約300カット）",type:"fixed",price:95000},
+ {id:"drone",cat:"photo",name:"ドローン撮影 ★（要問合せ）",type:"ask",price:0},
+ {id:"stage_sign",cat:"other",name:"ステージ看板",type:"fixed",price:36300},
+ {id:"sekifuda",cat:"other",name:"席札",type:"qty",price:220,unit:"1枚"},
+ {id:"bus",cat:"other",name:"送迎バス",type:"qty",price:77000,unit:"1台"},
+ {id:"omiyage",cat:"other",name:"お土産",type:"qty",price:1100,unit:"1個"},
+ {id:"giftcard",cat:"other",name:"ギフトカード（要問合せ）",type:"ask",price:0},
+ {id:"ham",cat:"food",name:"白神山地 生ハム",type:"qty",price:15000,unit:"10名"},
+ {id:"cheese",cat:"food",name:"フランス産チーズバリエ",type:"qty",price:15000,unit:"10名"},
+ {id:"sashimi",cat:"food",name:"鮮魚刺身盛合せ",type:"qty",price:20000,unit:"10名"},
+ {id:"taimeshi",cat:"food",name:"鯛めし",type:"qty",price:18000,unit:"10名"},
+ {id:"sushi",cat:"food",name:"江戸前にぎり桶寿司",type:"qty",price:13500,unit:"6人前"},
+ {id:"soba",cat:"food",name:"蕎麦",type:"qty",price:7000,unit:"椀10"},
+ {id:"stew",cat:"food",name:"厳選牛ビーフシチュー",type:"qty",price:20000,unit:"10名"},
+ {id:"roast",cat:"food",name:"厳選牛ローストビーフ",type:"qty",price:60000,unit:"30名"},
+ {id:"mabo",cat:"food",name:"麻婆豆腐",type:"qty",price:8000,unit:"10名"},
+ {id:"fry",cat:"food",name:"フライ盛合せ",type:"qty",price:10000,unit:"10名"},
+ {id:"pasta",cat:"food",name:"本日のパスタ",type:"qty",price:8000,unit:"10名"},
+ {id:"curry",cat:"food",name:"カレーライス",type:"qty",price:8000,unit:"10名"},
+ {id:"yakitori",cat:"food",name:"焼き鳥（ねぎま塩）",type:"qty",price:6000,unit:"10名"},
+ {id:"dessert",cat:"food",name:"デザートブッフェ",type:"qty",price:25000,unit:"10名"},
+ {id:"fruit",cat:"food",name:"フレッシュフルーツ",type:"qty",price:12000,unit:"10名"},
+ {id:"cake",cat:"food",name:"セレモニーケーキ",type:"qty",price:3500,unit:"1台"},
+ {id:"ice",cat:"food",name:"氷彫刻",type:"qty",price:80000,unit:"1基"},
+];
+// BUS items — tax per item (10 or 0); unit perBus or pp
+const BUS=[
+ {id:"bus_fare",name:"バス代（英語ガイド代込）",nightName:"バス代（英語ガイド代・深夜料金込）",type:"perBus",price:174900,nightPrice:231000,tax:10,def:true},
+ {id:"road",name:"有料道路代・駐車場代",type:"perBus",price:11000,nightPrice:17000,tax:10,def:true},
+ {id:"fee",name:"手数料",type:"pp",price:1000,tax:10,def:true},
+ {id:"insurance",name:"旅行傷害保険料（任意）",type:"pp",price:300,tax:0,def:true},
+];
+// SKYTREE plan — mutually exclusive choice, tax 10%, pp
+const SKY=[
+ {id:"deck",name:"天望デッキのみ",price:1800},
+ {id:"deckcorridor",name:"天望デッキ＋天望回廊",price:3000,def:true},
+];
+let skyPlan="deckcorridor";
+const cats=["drink","room","show","deco","photo","other","food"];
+
+function crRow(it){let r="",c="";
+ if(it.type==="pp")r=`<span class="price">${yen(it.price)} / 名</span>`;
+ else if(it.type==="fixed")r=`<span class="price">${yen(it.price)}</span>`;
+ else if(it.type==="qty"){r=`<span class="price">${yen(it.price)} / ${it.unit}</span>`;c=`<div class="qty"><button onclick="stepQ('${it.id}',-1)">−</button><input type="number" id="q-${it.id}" value="1" min="1" oninput="calc()"><button onclick="stepQ('${it.id}',1)">＋</button></div>`;}
+ else if(it.type==="select")r=`<span class="price"><select class="selp" id="sel-${it.id}" onchange="calc()">${it.options.map(o=>`<option value="${o.v}" data-l="${o.l}" ${o.v===it.price?'selected':''}>${o.l}　${yen(o.v)}</option>`).join("")}</select></span>`;
+ else r=`<span class="price">¥<input type="number" class="askp" id="pv-${it.id}" value="${it.price}" min="0" step="1000" oninput="calc()"></span>`;
+ return `<div class="row ${it.def?'on':''}" id="row-${it.id}"><input type="checkbox" id="ck-${it.id}" ${it.def?'checked':''} onchange="calc()"><label class="name" for="ck-${it.id}">${it.name}</label><span class="tx ${it.tax===0?'tx0':'tx10'}">${it.tax===0?'非課税':'10%'}</span>${r}${c}<span class="amt" id="amt-${it.id}">¥0</span></div>`;
+}
+function busRow(it){
+ const unit=it.type==="perBus"?"台":"名";
+ return `<div class="row ${it.def?'on':''}" id="row-${it.id}"><input type="checkbox" id="ck-${it.id}" ${it.def?'checked':''} onchange="calc()"><label class="name" for="ck-${it.id}" id="lbl-${it.id}">${it.name}</label><span class="tx ${it.tax===0?'tx0':'tx10'}">${it.tax===0?'非課税':'10%'}</span><span class="price" id="price-${it.id}">${yen(it.price)} / ${unit}</span><span class="amt" id="amt-${it.id}">¥0</span></div>`;
+}
+cats.forEach(c=>document.getElementById("grp-"+c).innerHTML=CR.filter(i=>i.cat===c).map(crRow).join(""));
+document.getElementById("grp-bus").innerHTML=BUS.map(busRow).join("");
+document.getElementById("plans").innerHTML=plans.map(p=>`<div class="planopt ${p.def?"sel":""}" id="plan-${p.id}" onclick="pickPlan('${p.id}')"><div class="pn">${p.name}</div><div class="pp">${yen(p.price)} / 名</div></div>`).join("");
+document.getElementById("skyplans").innerHTML=SKY.map(p=>`<div class="planopt ${p.id===skyPlan?"sel":""}" id="skyplan-${p.id}" onclick="pickSky('${p.id}')"><div class="pn">${p.name}</div><div class="pp">${yen(p.price)} / 名</div></div>`).join("");
+
+function showTab(t){
+  ["cruise","bus","sum"].forEach(x=>{
+    document.getElementById("p-"+x).classList.toggle("active",x===t);
+    document.getElementById("t-"+(x==="cruise"?"cruise":x==="bus"?"bus":"sum")).classList.toggle("active",x===t);
+  });
+}
+function pickPlan(id){sp=(sp===id)?null:id;plans.forEach(p=>document.getElementById("plan-"+p.id).classList.toggle("sel",p.id===sp));calc();}
+function pickSky(id){skyPlan=(skyPlan===id)?null:id;SKY.forEach(p=>document.getElementById("skyplan-"+p.id).classList.toggle("sel",p.id===skyPlan));calc();}
+function addN(id,d){const e=document.getElementById(id);e.value=Math.max(1,(parseInt(e.value)||0)+d);calc();}
+function stepQ(id,d){const e=document.getElementById("q-"+id);e.value=Math.max(1,(parseInt(e.value)||1)+d);document.getElementById("ck-"+id).checked=true;calc();}
+function v(id){const e=document.getElementById(id);return e?Math.max(0,parseInt(e.value)||0):0;}
+const taxOf=(incl,rate)=>{const net=Math.round(incl/(1+rate/100));return {net,tax:incl-net};};
+
+function calc(){
+  const cppl=v("cppl"),bppl=v("bppl"),bcnt=v("bcnt");
+  // ---- cruise ----
+  let cTotal=0;const cSel=[];const cs={},cc={};cats.forEach(c=>{cs[c]=0;cc[c]=0;});
+  let pAmt=0,pName="";plans.forEach(p=>{const on=p.id===sp;document.getElementById("plan-"+p.id).classList.toggle("sel",on);if(on){pAmt=p.price*cppl;pName=p.name+"（×"+cppl+"名）";}});
+  if(pAmt>0){cTotal+=pAmt;cSel.push([pName,pAmt]);}
+  CR.forEach(it=>{const on=document.getElementById("ck-"+it.id).checked;let a=0,d="";
+    if(it.type==="pp"){a=it.price*cppl;d="×"+cppl+"名";}
+    else if(it.type==="fixed")a=it.price;
+    else if(it.type==="qty"){const q=Math.max(1,v("q-"+it.id)||1);a=it.price*q;d="×"+q+it.unit;}
+    else if(it.type==="select"){const se=document.getElementById("sel-"+it.id);a=parseInt(se.value)||0;d=se.options[se.selectedIndex].dataset.l;}
+    else a=v("pv-"+it.id);
+    const av=on?a:0;document.getElementById("amt-"+it.id).textContent=yen(av);
+    document.getElementById("row-"+it.id).classList.toggle("on",on);
+    if(on){cTotal+=av;cs[it.cat]+=av;cc[it.cat]++;cSel.push([it.name+(d?"（"+d+"）":""),av]);}});
+  cats.forEach(c=>{const cn=document.getElementById("cnt-"+c),su=document.getElementById("sum-"+c);if(cn){cn.textContent=cc[c];cn.classList.toggle("zero",cc[c]===0);}if(su)su.textContent=yen(cs[c]);});
+  const cTax=taxOf(cTotal,10);
+  document.getElementById("c-selcount").textContent=cSel.length+"件";
+  document.getElementById("c-sellist").innerHTML=cSel.length?cSel.map(([n,x])=>`<div class="selrow"><span>${n}</span><span class="sv">${yen(x)}</span></div>`).join(""):'<div class="empty">まだ何も選択されていません。</div>';
+  document.getElementById("c-seltax").innerHTML=
+    `<div class="selrow"><span>税抜小計</span><span class="sv">${yen(cTax.net)}</span></div>`+
+    `<div class="selrow"><span>消費税（10%）</span><span class="sv">${yen(cTax.tax)}</span></div>`+
+    `<div class="selrow" style="font-size:15px;"><span class="crh" style="font-weight:700;">クルーズ小計（税込）</span><span class="sv crh">${yen(cTotal)}</span></div>`+
+    (cppl>0?`<div class="selrow" style="border:none;"><span>1名あたり（税込）</span><span class="sv">${yen(cTotal/cppl)}</span></div>`:"");
+
+  // ---- bus ----
+  const nightOn=document.getElementById("ck-nightmode").checked;
+  document.getElementById("row-nightmode").classList.toggle("on",nightOn);
+  let bTotal=0,b10incl=0,b0=0;const bSel=[];const bAmt={};let nightDiffTotal=0;
+  BUS.forEach(it=>{const on=document.getElementById("ck-"+it.id).checked;
+    const cnt=it.type==="perBus"?bcnt:bppl;
+    const unitPrice=(nightOn && it.nightPrice!==undefined)?it.nightPrice:it.price;
+    const label=(nightOn && it.nightName)?it.nightName:it.name;
+    let a=unitPrice*cnt,d=(it.type==="perBus"?"×"+bcnt+"台":"×"+bppl+"名");
+    const av=on?a:0;bAmt[it.id]=av;document.getElementById("amt-"+it.id).textContent=yen(av);
+    document.getElementById("row-"+it.id).classList.toggle("on",on);
+    const priceEl=document.getElementById("price-"+it.id);
+    if(priceEl)priceEl.textContent=yen(unitPrice)+" / "+(it.type==="perBus"?"台":"名");
+    const lblEl=document.getElementById("lbl-"+it.id);
+    if(lblEl)lblEl.textContent=label;
+    if(it.nightPrice!==undefined && on)nightDiffTotal+=(it.nightPrice-it.price)*cnt;
+    if(on){bTotal+=av;if(it.tax===0)b0+=av;else b10incl+=av;bSel.push([label+"（"+d+"）",av,it.tax]);}});
+  document.getElementById("amt-nightdiff").textContent=(nightOn?"適用中：":"適用時：+")+yen(nightDiffTotal);
+  // ---- skytree plan (mutually exclusive) ----
+  let skyAmt=0,skyLabel="";
+  SKY.forEach(p=>{const on=p.id===skyPlan;document.getElementById("skyplan-"+p.id).classList.toggle("sel",on);if(on){skyAmt=p.price*bppl;skyLabel=p.name+"（×"+bppl+"名）";}});
+  if(skyAmt>0){bTotal+=skyAmt;b10incl+=skyAmt;bSel.push([skyLabel,skyAmt,10]);}
+  bAmt.skytree=skyAmt;
+  const bTax=taxOf(b10incl,10);
+  // bus hint
+  const rec=bppl>0?Math.ceil(bppl/50):0;
+  document.getElementById("bus-hint").innerHTML=`推奨台数の目安：<b>${rec}台</b>（1台あたり最大約50名／正座席45＋補助席5〜10）。「運行区分」の🌙深夜運行トグルで通常料金／深夜料金を切替できます。`;
+  document.getElementById("b-selcount").textContent=bSel.length+"件";
+  document.getElementById("b-sellist").innerHTML=bSel.length?bSel.map(([n,x,t])=>`<div class="selrow"><span>${n} <span class="tx ${t===0?'tx0':'tx10'}">${t===0?'非課税':'10%'}</span></span><span class="sv">${yen(x)}</span></div>`).join(""):'<div class="empty">まだ何も選択されていません。</div>';
+  document.getElementById("b-seltax").innerHTML=
+    `<div class="selrow"><span>10%対象 税抜</span><span class="sv">${yen(bTax.net)}</span></div>`+
+    `<div class="selrow"><span>消費税（10%）</span><span class="sv">${yen(bTax.tax)}</span></div>`+
+    `<div class="selrow"><span>非課税（旅行傷害保険）</span><span class="sv">${yen(b0)}</span></div>`+
+    `<div class="selrow" style="font-size:15px;"><span class="bsh" style="font-weight:700;">はとバス小計（税込）</span><span class="sv bsh">${yen(bTotal)}</span></div>`+
+    (bppl>0?`<div class="selrow" style="border:none;"><span>1名あたり（税込）</span><span class="sv">${yen(bTotal/bppl)}</span></div>`:"");
+
+  // ---- summary ----
+  const grand=cTotal+bTotal, totalTax=cTax.tax+bTax.tax, netAll=cTax.net+bTax.net+b0;
+  document.getElementById("sum-body").innerHTML=
+    `<div class="selrow"><span>🚢 クルーズ 税抜（10%対象）</span><span class="sv">${yen(cTax.net)}</span></div>`+
+    `<div class="selrow"><span>🚢 クルーズ 消費税（10%）</span><span class="sv">${yen(cTax.tax)}</span></div>`+
+    `<div class="selrow"><span class="crh" style="font-weight:700;">🚢 クルーズ小計（税込）</span><span class="sv crh">${yen(cTotal)}</span></div>`+
+    `<div class="selrow" style="margin-top:6px;"><span>🚌 はとバス 税抜（10%対象）</span><span class="sv">${yen(bTax.net)}</span></div>`+
+    `<div class="selrow"><span>🚌 はとバス 消費税（10%）</span><span class="sv">${yen(bTax.tax)}</span></div>`+
+    `<div class="selrow"><span>🚌 はとバス 非課税（保険）</span><span class="sv">${yen(b0)}</span></div>`+
+    `<div class="selrow"><span class="bsh" style="font-weight:700;">🚌 はとバス小計（税込）</span><span class="sv bsh">${yen(bTotal)}</span></div>`+
+    `<div class="selrow" style="margin-top:8px;border-top:2px solid #7a4d06;padding-top:8px;"><span>税抜合計（課税本体＋非課税）</span><span class="sv">${yen(netAll)}</span></div>`+
+    `<div class="selrow"><span>消費税合計（10%）</span><span class="sv">${yen(totalTax)}</span></div>`+
+    `<div class="selrow sumtot" style="font-size:18px;color:#7a4d06;"><span>総合計（税込）</span><span>${yen(grand)}</span></div>`;
+
+  // ---- grand bar ----
+  document.getElementById("bar-cruise").textContent=yen(cTotal);
+  document.getElementById("bar-bus").textContent=yen(bTotal);
+  document.getElementById("grand").textContent=yen(grand);
+  document.getElementById("grand-tax").textContent="税抜 "+yen(netAll)+" ／ 消費税 "+yen(totalTax);
+
+  // ---- pie ----
+  const groups=[
+    ["🚢 食事プラン",pAmt,"#1F3864"],
+    ["🚢 飲み物",cs.drink,"#2E5090"],
+    ["🚢 部屋代",cs.room,"#3f6cb0"],
+    ["🚢 余興・演出",cs.show,"#5b8ad6"],
+    ["🚢 装飾",cs.deco,"#86b0e6"],
+    ["🚢 写真・映像",cs.photo,"#6f63c4"],
+    ["🚢 その他",cs.other,"#b0a9ec"],
+    ["🚢 追加食事",cs.food,"#534ab7"],
+    ["🚌 バス・ガイド・道路",(bAmt.bus_fare||0)+(bAmt.road||0),"#0f6e56"],
+    ["🚌 スカイツリー",bAmt.skytree||0,"#1d9e75"],
+    ["🚌 手数料",bAmt.fee||0,"#5dcaa5"],
+    ["🚌 旅行傷害保険",bAmt.insurance||0,"#BA7517"],
+  ].filter(g=>g[1]>0);
+  renderPie(groups,grand);
+}
+
+function renderPie(groups,total){
+  const R=54,rr=44,C=2*Math.PI*rr,cx=60,cy=60;
+  document.getElementById("pie-center").textContent=yen(total);
+  if(!total||!groups.length){
+    document.getElementById("pie-svg").innerHTML=`<svg viewBox="0 0 120 120" width="100%"><circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="#e6e9f0" stroke-width="${R-rr+12}"/></svg>`;
+    document.getElementById("pie-legend").innerHTML='<div class="empty">項目を選択すると内訳が表示されます。</div>';return;
+  }
+  let off=0,arcs="";
+  groups.forEach(([l,v,c])=>{
+    const frac=v/total,len=frac*C;
+    arcs+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${cx} ${cy})"><title>${l} ${yen(v)} (${(frac*100).toFixed(1)}%)</title></circle>`;
+    off+=len;
+  });
+  document.getElementById("pie-svg").innerHTML=`<svg viewBox="0 0 120 120" width="100%">${arcs}</svg>`;
+  document.getElementById("pie-legend").innerHTML=groups.map(([l,v,c])=>
+    `<div style="display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px dashed #eef1f6;">
+      <span style="width:13px;height:13px;border-radius:3px;background:${c};flex:none;"></span>
+      <span style="flex:1;">${l}</span>
+      <span style="font-weight:700;white-space:nowrap;">${yen(v)}</span>
+      <span style="width:52px;text-align:right;color:var(--muted);">${(v/total*100).toFixed(1)}%</span>
+    </div>`).join("");
+}
+
+function resetAll(){
+  document.getElementById("cppl").value=100;document.getElementById("bppl").value=100;document.getElementById("bcnt").value=2;
+  sp="pearl";
+  CR.forEach(it=>{document.getElementById("ck-"+it.id).checked=!!it.def;
+    if(it.type==="qty")document.getElementById("q-"+it.id).value=1;
+    if(it.type==="ask")document.getElementById("pv-"+it.id).value=it.price;
+    if(it.type==="select")document.getElementById("sel-"+it.id).value=it.price;});
+  BUS.forEach(it=>document.getElementById("ck-"+it.id).checked=!!it.def);
+  document.getElementById("ck-nightmode").checked=false;
+  skyPlan="deckcorridor";
+  calc();
+}
+calc();
+</script>
+</body>
+</html>
